@@ -4,9 +4,10 @@ edger is distributed under the GNU General Public License, version 2 or (at your
 version (`LICENSE`), the licence of edgeR and limma.
 
 edger contains code from the projects below. Their files are vendored unchanged except, in C files, for
-`#include` lines; `VENDORED.sha256` lists every vendored file with its origin and checksums.
+`#include` lines; `VENDORED.sha256` lists every vendored file with its origin and checksums. The components
+below remain the property of their copyright holders and are included under their licences.
 
-| Component | Where in edger | Licence | Copyright |
+| Component | Where in edger | Licence | Copyright holders |
 |---|---|---|---|
 | edgeR 5.0.0 (Bioconductor 3.24): C kernels, `lowess.f`, `spline.f`, `locfit_lite.c` | `c/`, `fortran/` | GPL (>= 2) | the edgeR authors: Yunshun Chen, Lizhong Chen, Aaron TL Lun, Davis J McCarthy, Pedro Baldoni, Matthew E Ritchie, Belinda Phipson, Yifang Hu, Xiaobei Zhou, Mark D Robinson, Gordon K Smyth |
 | limma 4.0.0 (Bioconductor 3.24): `weighted_lowess.c` | `c/` | GPL (>= 2) | the limma authors (Gordon K Smyth et al.) |

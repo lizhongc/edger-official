@@ -85,10 +85,17 @@ def _new_id(prefix="a"):
 
 
 def _quiet(fn):
-    """Run a tool with stdout sent to stderr: on the stdio transport, stdout carries the MCP protocol."""
+    """Run a tool with stdout sent to stderr: on the stdio transport, stdout carries the MCP protocol.
+
+    A refusal (ValueError) is re-raised as mcp's ToolError, so that its explanation reaches the client; the mcp
+    server withholds the message of any other exception."""
     def wrapper(*args, **kwargs):
         with contextlib.redirect_stdout(sys.stderr):
-            return fn(*args, **kwargs)
+            try:
+                return fn(*args, **kwargs)
+            except ValueError as e:
+                from mcp.server.mcpserver.exceptions import ToolError
+                raise ToolError(str(e)) from e
     wrapper.__name__, wrapper.__doc__ = fn.__name__, fn.__doc__
     wrapper.__annotations__ = fn.__annotations__
     wrapper.__wrapped__ = fn
@@ -330,11 +337,12 @@ def fit_model(analysis_id: str, formula: str, nthreads: int = 1) -> dict:
     if resid_df < 1:
         raise ValueError(f"The design has {X.shape[1]} coefficients for {X.shape[0]} samples and so no residual degrees of "
                          "freedom. edgeR's QL pipeline needs biological replicates; use a simpler design or more samples.")
-    keep = np.asarray(ed.filterByExpr(a.y, design=X), dtype=bool)
+    design = pd.DataFrame(X, columns=names, index=a.samples.index)   # with column names, as in R: they label the tests
+    keep = np.asarray(ed.filterByExpr(a.y, design=design), dtype=bool)
     y = a.y.subset(keep, None, keep_lib_sizes=False)
     y = ed.normLibSizes(y)
-    fit = ed.glmQLFit(y, X, robust=True, nthreads=int(nthreads))
-    a.formula, a.design, a.fit, a.tests = formula, pd.DataFrame(X, columns=names, index=a.samples.index), fit, {}
+    fit = ed.glmQLFit(y, design, robust=True, nthreads=int(nthreads))
+    a.formula, a.design, a.fit, a.tests = formula, design, fit, {}
     labels = [str(s) for s in a.samples.index]
     plots = {"mds": _save_plot(a.out_dir / f"{a.id}_MDS.png", lambda ax: ed.plotMDS(y, labels=labels, ax=ax)),
              "ql_dispersion": _save_plot(a.out_dir / f"{a.id}_QLDisp.png", lambda ax: ed.plotQLDisp(fit, ax=ax))}

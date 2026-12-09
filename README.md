@@ -81,8 +81,7 @@ Python side by side and lists every difference.
 
 ## Citation
 
-If you use edger, please cite edger
-([CITATION.cff](https://github.com/lizhongc/edger-official/blob/main/CITATION.cff)) and the edgeR v4 paper:
+If you use edger, please cite the edgeR v4 paper:
 
 Chen Y, Chen L, Lun ATL, Baldoni PL, Smyth GK (2025). edgeR v4: powerful differential analysis of sequencing
 data with expanded functionality and improved support for small counts and larger datasets. *Nucleic Acids

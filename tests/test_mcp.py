@@ -68,6 +68,9 @@ def test_pipeline_matches_edger(data):
     for c in ["logFC", "logCPM", "F", "PValue", "FDR"]:
         assert np.array_equal(got[c].to_numpy(), direct[c].to_numpy())
     assert t["up"] + t["down"] + t["not_significant"] == keep.sum()
+    # the fit keeps the design column names, so the comparison (and the MD plot title) reads as in R
+    fit = m._ANALYSES[s["analysis_id"]].fit
+    assert ed.glmQLFTest(fit, contrast=np.array([-1.0, 0, 1]))["comparison"] == "-1*A 1*C"
     a = m.test_anova(s["analysis_id"], ["B - A", "C - A"])
     assert a["significant"] >= 0
     d = m.diff_splice(s["analysis_id"], "C - A", "GeneID")
@@ -106,4 +109,22 @@ def test_mcp_protocol(data):
                                                 "group_column": "group", "output_dir": str(out),
                                                 "annotation_columns": ["GeneID"]})
         assert not r.is_error and '"analysis_id": "a1"' in r.content[0].text
+    asyncio.run(go())
+
+
+def test_mcp_refusal_reason(data):
+    """A refused call reaches the client with edger's explanation, not only 'Error executing tool'."""
+    pytest.importorskip("mcp")
+    cfile, sfile, out = data
+    srv = m.build_server()
+
+    from mcp.server.mcpserver.exceptions import ToolError   # sent to the client as is_error with this message
+
+    async def go():
+        with pytest.raises(ToolError, match="No analysis 'zzz'"):
+            await srv.call_tool("describe_data", {"analysis_id": "zzz"})
+        await srv.call_tool("load_counts", {"counts_file": str(cfile), "samples_file": str(sfile), "group_column": "group",
+                                            "output_dir": str(out), "annotation_columns": ["GeneID"]})
+        with pytest.raises(ToolError, match="not of full rank"):
+            await srv.call_tool("fit_model", {"analysis_id": "a1", "formula": "~0+group+single"})
     asyncio.run(go())
