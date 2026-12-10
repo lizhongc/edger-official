@@ -55,8 +55,6 @@ c/arith_subset.c	excerpt	r-core-c	R 4.6.1 src/main	R-4.6.1/src/main/arithmetic.c
 c/sort_subset.c	excerpt	r-core-c	R 4.6.1 src/main	R-4.6.1/src/main/sort.c:45-54,343-357,668-681,692-698,724-727	8ef0cf0b61e60bef78e9e25ff80ca1e7fcaf4e86f48b87c39e2a796f274d1b90	-	99b9e5af66d88c254ad6abdb3a1b57e47d7f34c1f8befc56d3af84fc6f0bc967
 c/pretty_subset.c	excerpt	r-core-c	R 4.6.1 appl	R-4.6.1/src/appl/pretty.c:75-270	10628fb7b1890002cf1e1a788ded8998612643b1cf3006f4aaf9d9823353b05b	-	e8121ea8122e8f4d40e1059ded01eddbd75d968fda42795e317e2cf4b85ed91d
 c/engine_subset.c	excerpt	r-core-c	R 4.6.1 src/main	R-4.6.1/src/main/engine.c:2453-2513	f2730e36518964923950cee8e01551300ccbc4598f704ffc1a3f0123faffb8ec	-	8d21bf642c56f24368a9ed5bc8448eb8c4f53d2e425fd53af4db8952fc949980
-c/qsort_subset.c	excerpt	r-core-c	R 4.6.1 src/main	R-4.6.1/src/main/qsort.c:130-137	f5c4b6f7727256bf128a51c19b56ff0fbaa5583b3a7d1b9b2d0de49365cf33fb	-	ad2ea84549fea3f92632c60103189e5bc83d148db99e32a92ea8c0b0de9cc687
-c/qsort-body.c	copy	include-only	R 4.6.1 src/main	R-4.6.1/src/main/qsort-body.c	5fa898a4bf0c94a261256d4427fd7380336ea939145d6a0c847efe5dd8651b65	-	5fa898a4bf0c94a261256d4427fd7380336ea939145d6a0c847efe5dd8651b65
 c/arith_math1.inc	excerpt	include-only	R 4.6.1 src/main	R-4.6.1/src/main/arithmetic.h:41-43,50-59;R-4.6.1/src/main/arithmetic.c:1291-1327	-	-	d6cd249074e8a0692c88678ead605bc2f4ebccc971281480602648c9565ebe1b
 c/stats_lowess.inc	excerpt	include-only	R 4.6.1 stats	R-4.6.1/src/library/stats/src/lowess.c:36-278	-	-	da45ed485243970769aee192e9642dfebc26471fc64b0602cd3e5962fa21ad89
 c/array_matprod.inc	excerpt	include-only	R 4.6.1 src/main	R-4.6.1/src/main/array.c:643-662,714-728,730-735	-	-	e151bcf44d5a7722721fc26265b0fc035370cdb735263aa2b949d44df9520979
@@ -168,11 +166,10 @@ fortran/lapack/ilaenv.f	copy	lapack-f	Netlib LAPACK 3.12.1	lapack-3.12.1/SRC/ila
 fortran/lapack/iparmq.f	copy	lapack-f	Netlib LAPACK 3.12.1	lapack-3.12.1/SRC/iparmq.f	21899be95170338c6c217508261387c49ce81d88e4a13d87534de4abf36724e5	-	21899be95170338c6c217508261387c49ce81d88e4a13d87534de4abf36724e5
 fortran/lapack/la_constants.f90	copy	lapack-f	Netlib LAPACK 3.12.1	lapack-3.12.1/SRC/la_constants.f90	1d9bdd0fad20e76f6c418b0d5405aa7a256d89cfe57eba2a36a9c301c5ce7d1b	-	1d9bdd0fad20e76f6c418b0d5405aa7a256d89cfe57eba2a36a9c301c5ce7d1b
 fortran/lapack/la_xisnan.F90	copy	lapack-f	Netlib LAPACK 3.12.1	lapack-3.12.1/SRC/la_xisnan.F90	99708155c08c456f1622b0892acca71bbc925e10ca1f71e9e343e343b9c01657	-	99708155c08c456f1622b0892acca71bbc925e10ca1f71e9e343e343b9c01657
-include/rapi.h	generated	header	generated	tools/vendor_sources.py	-	-	f27b72bfad5f1ee69be4fbda775553c168ae93b95e12dbf4ce164ba4dc9aea2d
+include/rapi.h	generated	header	generated	tools/vendor_sources.py	-	-	559545032a6cb79fb40e4d7f895822aa602f04918421c9fc4cdad54384d3ea69
 include/rapi.h	block	-	R include/R.h	27-29	1bbe961dbb385066de89d4b356b44a8c66029bd1f74d84e5f221ff507a82d50a	-	-
 include/rapi.h	block	-	R include/R.h	32-34	7980b263955667aa057777a5e901af68aef099b1e16b22bad952dd0feec150a6	-	-
 include/rapi.h	block	-	R include/R.h	38-46	bae9191745c9482e79239f21bb5a30f722ca6bfce685715e475fe6b881b499fe	-	-
-include/rapi.h	block	-	R include/Rconfig.h	1-37	8e1b75511b8d3a3d16a80e885971b16a396ea537691b9a2e371248da16bbd5bd	-	-
 include/rapi.h	block	-	R include/R_ext/libextern.h	1-51	e78fae0fb12b0187b72242aadac41e37d0aa7821d3112a9a1f9322328fdfd6b6	-	-
 include/rapi.h	block	-	R include/R_ext/Boolean.h	1-86	cf8c0f0094c4b34e3113cc2bc33e590b092226cf01fa1986a82f43b6bc7c4bfd	-	-
 include/rapi.h	block	-	R include/R_ext/Arith.h	1-91	c6a439fe21cf15e40a619f86c67f688e2282b667bf5c773614e409458531ea07	-	-

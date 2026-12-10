@@ -4,9 +4,6 @@
  *
  * Behaviour follows R 4.6.1:
  *   R_chk_calloc / R_chk_free   src/main/memory.c (same checks and message)
- *   R_alloc / vmaxget / vmaxset src/main/memory.c: blocks live until vmaxset()
- *                                to an earlier mark or the end of the call
- *                                (rshim_run), as at the end of a .Call
  *   R_NaN, NA_REAL, R_PosInf ... set by InitArithmetic() from the verbatim
  *                                src/main/arithmetic.c excerpt (rmain)
  *   xerbla_                     src/main/print.c message; the copy into the
@@ -15,12 +12,10 @@
  *   SEXP accessors              never called: they are referenced only by
  *                                SEXPtocmx1/2 in object.c, which the Python
  *                                entry points replace with make_cmx().
- *   Rprintf / REprintf          print to stdout / stderr, as R's console
  */
 #include <setjmp.h>
 #include <stdarg.h>
 #include <stddef.h>
-#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -40,14 +35,6 @@ int R_NaInt;
 static _Thread_local jmp_buf *cur_env;
 static _Thread_local rshim_status *cur_status;
 
-/* R_alloc blocks of the running call, newest first; a vmaxget() mark is the top block */
-typedef union ralloc_block
-{
-    union ralloc_block *prev;
-    max_align_t align;
-} ralloc_block;
-static _Thread_local ralloc_block *ralloc_top;
-
 void rshim_init(void)
 {
     InitArithmetic();
@@ -62,13 +49,11 @@ int rshim_run(void (*fn)(void *), void *arg, rshim_status *status)
     cur_status = status;
     if (setjmp(env) != 0)
     {
-        vmaxset(NULL);
         cur_env = NULL;
         cur_status = NULL;
         return 1;
     }
     fn(arg);
-    vmaxset(NULL);
     cur_env = NULL;
     cur_status = NULL;
     return 0;
@@ -128,44 +113,6 @@ void R_chk_free(void *ptr)
     if (ptr)
     {
         free(ptr);
-    }
-}
-
-/* R_alloc(): zero bytes give NULL, as in R */
-char *R_alloc(size_t nelem, int eltsize)
-{
-    double dsize = (double)nelem * eltsize;
-    if (dsize <= 0)
-    {
-        return NULL;
-    }
-    ralloc_block *b = NULL;
-    if (dsize < (double)(SIZE_MAX - sizeof(ralloc_block)))
-    {
-        b = malloc(sizeof(ralloc_block) + nelem * (size_t)eltsize);
-    }
-    if (!b)
-    {
-        Rf_error("cannot allocate vector of size %0.1f Gb", dsize / 1024.0 / 1024.0 / 1024.0);
-    }
-    b->prev = ralloc_top;
-    ralloc_top = b;
-    return (char *)(b + 1);
-}
-
-void *vmaxget(void)
-{
-    return ralloc_top;
-}
-
-/* free every block allocated after the mark */
-void vmaxset(const void *mark)
-{
-    while (ralloc_top && ralloc_top != mark)
-    {
-        ralloc_block *b = ralloc_top;
-        ralloc_top = b->prev;
-        free(b);
     }
 }
 
@@ -230,22 +177,4 @@ int Rf_asLogical(SEXP x)
     (void) x;
     sexp_unavailable("Rf_asLogical");
     return 0;
-}
-
-/* ---- console output (R_ext/Print.h): R's console is stdout, its error stream stderr ---- */
-
-void Rprintf(const char *format, ...)
-{
-    va_list ap;
-    va_start(ap, format);
-    vfprintf(stdout, format, ap);
-    va_end(ap);
-}
-
-void REprintf(const char *format, ...)
-{
-    va_list ap;
-    va_start(ap, format);
-    vfprintf(stderr, format, ap);
-    va_end(ap);
 }

@@ -14,13 +14,18 @@ You do not need Xcode, Homebrew, Python or R.
 
 ## Steps
 
-In Terminal, in the edger folder you were given (the one holding `pyproject.toml`):
+Get the edger source: the folder you were given, or a copy of https://github.com/SmythLab/edger-official
+(`git clone https://github.com/SmythLab/edger-official`, or Code → Download ZIP on GitHub). Then, in Terminal, in
+that folder (the one holding `pyproject.toml`):
 
 ```sh
 bash tools/build_wheel.sh
 ```
 
-The script prints five steps. The last line should be `done: .../dist`.
+The script prints five steps: the build environment, the wheel, the source package, the tests and a final check of
+the files. The tests should end with a line like `266 passed, 2 skipped`; the two skipped tests need an optional
+package (`mcp`) that the build environment does not install. On a Mac the results agree with R's to the last few
+bits rather than bit for bit, which the tests allow. The last line should be `done: .../dist`.
 
 ## What to send back
 
@@ -31,6 +36,9 @@ Please zip the `dist` folder and send it back, together with:
 
 `dist/` holds the wheel (`edger_official-<version>-cp313-cp313-macosx_*.whl`), the source package
 (`edger_official-<version>.tar.gz`) and `dist/logs/` (the build log and the test results).
+
+If all the tests pass, the wheel you send is uploaded to PyPI as it is, so that Mac users can `pip install
+edger-official` without compilers. Please send the `dist` folder unchanged.
 
 ## If something goes wrong
 

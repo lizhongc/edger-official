@@ -73,11 +73,11 @@ Python side by side and lists every difference.
 
 - [Tutorial](https://github.com/lizhongc/edger-official/blob/main/docs/tutorial/gse60450-edger.ipynb): from
   Salmon output to differential expression and differential transcript usage.
-- [Guide](https://github.com/lizhongc/edger-official/blob/main/docs/guide.md): translating R calls, quantifier
+- [User Guide](https://github.com/lizhongc/edger-official/blob/main/docs/guide.md): translating R calls, quantifier
   readers, plots, building from source, testing.
-- [R vs edger](https://lizhongc.github.io/edger-official/comparison/GSE60450-R-vs-edger.html): a full
+- [R vs Python](https://lizhongc.github.io/edger-official/comparison/GSE60450-R-vs-edger.html): a full
   analysis in both, compared value by value.
-- [MCP guide](https://github.com/lizhongc/edger-official/blob/main/docs/mcp.md): using edger from an AI assistant.
+- [MCP Guide](https://github.com/lizhongc/edger-official/blob/main/docs/mcp.md): using edger from an AI assistant.
 
 ## Citation
 
