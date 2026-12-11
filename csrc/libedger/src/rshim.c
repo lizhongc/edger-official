@@ -1,6 +1,6 @@
-/* rshim.c -- R API symbols needed by the vendored code, implemented for a
- * Python host. The set is exactly what tools/vendor_sources.py reports as
- * unresolved after the vendored closures (RSHIM_SYMBOLS there).
+/* rshim.c -- the R API symbols that the vendored code uses and no vendored
+ * file defines (error/warning runtime, allocation, arithmetic constants,
+ * xerbla_, SEXP accessors), implemented without R.
  *
  * Behaviour follows R 4.6.1:
  *   R_chk_calloc / R_chk_free   src/main/memory.c (same checks and message)
@@ -8,10 +8,10 @@
  *                                src/main/arithmetic.c excerpt (rmain)
  *   xerbla_                     src/main/print.c message; the copy into the
  *                                local buffer is bounded (R's version
- *                                inverts the bound, see findings.md)
+ *                                inverts the bound)
  *   SEXP accessors              never called: they are referenced only by
- *                                SEXPtocmx1/2 in object.c, which the Python
- *                                entry points replace with make_cmx().
+ *                                SEXPtocmx1/2 in object.c; libedger callers
+ *                                build matrices with make_cmx() instead.
  */
 #include <setjmp.h>
 #include <stdarg.h>

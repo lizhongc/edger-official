@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use edger, please cite the edgeR v4 paper below."
 type: software
 title: "edger: the official Python port of edgeR's quasi-likelihood pipelines"
-version: 0.1.0
+version: 0.1.1
 license: GPL-2.0-or-later
 authors:
   - given-names: Lizhong

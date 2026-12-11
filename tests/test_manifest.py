@@ -1,6 +1,6 @@
 """The vendored C and Fortran sources are unchanged since they were copied from upstream.
 
-VENDORED.sha256 lists every vendored file with its sha256. The test runs from a source tree and is
+csrc/libedger/VENDORED.sha256 lists every vendored file with its sha256 (paths relative to csrc/libedger). The test runs from a source tree and is
 skipped when the manifest is not there (e.g. on an installed package).
 """
 
@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1] / "csrc" / "libedger"
 MANIFEST = ROOT / "VENDORED.sha256"
 
 

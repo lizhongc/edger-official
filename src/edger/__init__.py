@@ -44,7 +44,7 @@ from .plotSplice import plotSplice
 from .sampleWeights import sampleWeights
 from .topTags import topTags
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     # edgeR pipeline functions

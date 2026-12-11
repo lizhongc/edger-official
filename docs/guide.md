@@ -1,22 +1,20 @@
 # edger guide
 
-Details for users of edger: how R calls translate to Python, the quantifier readers, the plots, building
-from source and testing. For installation and a first example, see the [README](../README.md).
+Details for users of edger: how R calls translate to Python, the quantifier readers, the plots, building from source and testing.
+For installation and a first example, see the [README](../README.md).
 
-All numerical work runs in compiled code taken verbatim from upstream: edgeR's C/Fortran kernels, limma's
-weighted lowess, R 4.6.1's nmath, LINPACK and arithmetic helpers, and the Netlib BLAS/LAPACK 3.12.1 routines
-they call. Only R's glue code is rewritten in Python.
+All numerical work runs in compiled code taken verbatim from upstream: edgeR's C/Fortran kernels, limma's weighted lowess, R 4.6.1's nmath, LINPACK and arithmetic helpers, and the Netlib BLAS/LAPACK 3.12.1 routines they call.
+Only R's glue code is rewritten in Python.
 
-**The results are R's.** On Linux x86_64 every intermediate and final object of the three pipelines is
-bitwise identical to edgeR 5.0.0 / limma 4.0.0 (Bioconductor 3.24) / R 4.6.1 with the reference BLAS/LAPACK. On other
-platforms the results agree with R to the last few bits, as R's own results do from one platform to
-another. The [comparison page](https://lizhongc.github.io/edger-official/comparison/GSE60450-R-vs-edger.html) runs a full RNA-seq analysis in R and in
-edger side by side and compares every object, value by value.
+**The results are R's.**
+On Linux x86_64 every intermediate and final object of the three pipelines is bitwise identical to edgeR 5.0.0 / limma 4.0.0 (Bioconductor 3.24) / R 4.6.1 with the reference BLAS/LAPACK.
+On other platforms the results agree with R to the last few bits, as R's own results do from one platform to another.
+The [comparison page](https://lizhongc.github.io/edger-official/comparison/GSE60450-R-vs-edger.html) runs a full RNA-seq analysis in R and in edger side by side and compares every object, value by value.
 
 ## Building from source
 
-Building from source needs a C compiler, gfortran and OpenMP; no BLAS/LAPACK library is needed (the routines
-are compiled in). With conda-forge's compilers:
+Building from source needs a C compiler, gfortran and OpenMP; no BLAS/LAPACK library is needed (the routines are compiled in).
+With conda-forge's compilers:
 
 ```sh
 conda create -n edger -c conda-forge python=3.13 numpy pandas matplotlib meson-python meson ninja \
@@ -88,29 +86,55 @@ ed.topSplice(ds, test="simes")
 
 ## Translating R calls
 
-- **Function names** are the same as in R. The result of `diffSplice` (R's `MArrayLM`) is a `DGEDTU`.
-- **Input is a DGEList (NB) or a PCList (binomial), never a count matrix.** The public functions are R's DGEList and PCList methods (`glmFit.DGEList`, `glmQLFit.DGEList`, `binQLFit.PCList`, ...). Offsets, weights, sample weights and `AveLogCPM` are read from the object, so arguments that only R's matrix methods have (`offset`, `lib.size`, `weights`, `AveLogCPM`, the `y, z` count pair) are not accepted. A matrix raises `TypeError`.
-- **Arguments:** R's `.` becomes `_` (`abundance.trend` → `abundance_trend`, `keep.lib.sizes` → `keep_lib_sizes`). Defaults are R's.
-- **Integer `coef` is 0-based.** Column names work as in R. The default is the last column, as in R.
-- **Results are R lists.** `fit["s2.post"]` uses the exact R component name, and `fit.s2_post` works like R's `$` (it returns `None` when the component is absent). Components appear in R's order.
+- **Function names** are the same as in R.
+  The result of `diffSplice` (R's `MArrayLM`) is a `DGEDTU`.
+- **Input is a DGEList (NB) or a PCList (binomial), never a count matrix.**
+  The public functions are R's DGEList and PCList methods (`glmFit.DGEList`, `glmQLFit.DGEList`, `binQLFit.PCList`, ...).
+  Offsets, weights, sample weights and `AveLogCPM` are read from the object, so arguments that only R's matrix methods have (`offset`, `lib.size`, `weights`, `AveLogCPM`, the `y, z` count pair) are not accepted.
+  A matrix raises `TypeError`.
+- **Arguments:** R's `.` becomes `_` (`abundance.trend` → `abundance_trend`, `keep.lib.sizes` → `keep_lib_sizes`).
+  Defaults are R's.
+- **Integer `coef` is 0-based.**
+  Column names work as in R.
+  The default is the last column, as in R.
+- **Results are R lists.**
+  `fit["s2.post"]` uses the exact R component name, and `fit.s2_post` works like R's `$` (it returns `None` when the component is absent).
+  Components appear in R's order.
 - **Data types:**
   - Matrices are `pandas.DataFrame`s over one column-major block, read by the C code in place with no copy.
   - Gene-level vectors are NumPy arrays.
   - `samples`, `genes` and result tables are DataFrames with R's column names.
   - Factors are `pandas.Categorical`.
-- **Subsetting:** `y[i, j]` and `y.subset(i, j, keep_lib_sizes=False)` follow R's `[`. They accept 0-based positions, boolean masks or names.
-- **Design matrices:** `ed.modelMatrix("~ group + batch", data)` builds the same matrix as R's `model.matrix` with treatment contrasts, including its `assign` and `contrasts` attributes (in `X.attrs`). Column names are shorter than R's: `Intercept`, and factor levels without the variable name (`trt`, `trt:b2` for R's `grouptrt`, `grouptrt:batchb2`). Logicals keep R's form (`flagTRUE`), and so does a factor whose level names clash with another variable's (`groupb1`). Formulas use `+ - * : ( )` and `0`/`1`. Function calls such as `log(x)`, and the `/`, `^` and `.` operators, are not supported.
-- **Factor levels** from plain strings are sorted in C-locale order, as R does with `LC_COLLATE=C`. Pass a `pandas.Categorical` to fix the order yourself.
+- **Subsetting:** `y[i, j]` and `y.subset(i, j, keep_lib_sizes=False)` follow R's `[`.
+  They accept 0-based positions, boolean masks or names.
+- **Design matrices:** `ed.modelMatrix("~ group + batch", data)` builds the same matrix as R's `model.matrix` with treatment contrasts, including its `assign` and `contrasts` attributes (in `X.attrs`).
+  Column names are shorter than R's: `Intercept`, and factor levels without the variable name (`trt`, `trt:b2` for R's `grouptrt`, `grouptrt:batchb2`).
+  Logicals keep R's form (`flagTRUE`), and so does a factor whose level names clash with another variable's (`groupb1`).
+  Formulas use `+ - * : ( )` and `0`/`1`.
+  Function calls such as `log(x)`, and the `/`, `^` and `.` operators, are not supported.
+- **Factor levels** from plain strings are sorted in C-locale order, as R does with `LC_COLLATE=C`.
+  Pass a `pandas.Categorical` to fix the order yourself.
 
-**Sample weights:** `ed.sampleWeights(fit)` estimates a quality weight for each sample from the adjusted unit deviances of a `glmQLFit` or `binQLFit` fit, as edgeR 5.0.0's `sampleWeights(glmfit)`. It returns a `CompressedMatrix` the size of the counts; set it as the DGEList's `weights` and fit again.
+**Sample weights:** `ed.sampleWeights(fit)` estimates a quality weight for each sample from the adjusted unit deviances of a `glmQLFit` or `binQLFit` fit, as edgeR 5.0.0's `sampleWeights(glmfit)`.
+It returns a `CompressedMatrix` the size of the counts; set it as the DGEList's `weights` and fit again.
 
-**Normalization with offset.prior:** a DGEList's `offset.prior` (TMM only) works as in R. A DGEList with an `offset` matrix is returned unchanged with a message, unless `renormalize_offset=True` converts the offset to `offset.prior` first. One case is not ported: `offset_prior` together with genes that are zero in every sample. There, edgeR 5.0.0 drops the zero rows from the counts but not from its library-size matrix, so R recycles vectors of unequal length. edger raises an error; filter those genes first.
+**Normalization with offset.prior:** a DGEList's `offset.prior` (TMM only) works as in R.
+A DGEList with an `offset` matrix is returned unchanged with a message, unless `renormalize_offset=True` converts the offset to `offset.prior` first.
+One case is not ported: `offset_prior` together with genes that are zero in every sample.
+There, edgeR 5.0.0 drops the zero rows from the counts but not from its library-size matrix, so R recycles vectors of unequal length.
+edger raises an error; filter those genes first.
 
-**Scope:** edgeR v4 (`legacy=FALSE`) only. The empirical Bayes squeezing always uses limma's `fitFDistUnequalDF1` method, as glmQLFit and binQLFit do in R. diffSplice's `squeezeVar(legacy=NULL)` differs only when every gene's pooled residual df is identical. `sinpi` always comes from R's own fallback code, on every platform, as R uses wherever the C library has none.
+**Scope:** edgeR v4 (`legacy=FALSE`) only.
+The empirical Bayes squeezing always uses limma's `fitFDistUnequalDF1` method, as glmQLFit and binQLFit do in R.
+diffSplice's `squeezeVar(legacy=NULL)` differs only when every gene's pooled residual df is identical.
+`sinpi` always comes from R's own fallback code, on every platform, as R uses wherever the C library has none.
 
 ## Reading quantifier output (catch*)
 
-`catchSalmon`, `catchKallisto`, `catchRSEM` and `catchOarfish` read transcript counts, and `catchSalmonGene`, `catchKallistoGene` and `catchOarfishGene` read gene counts (summed by the Gencode gene in the transcript names, or by a `tx2gene` table). Each returns a DGEList ready for `filterByExpr` → `normLibSizes` → `glmQLFit`. The counts are divided by an overdispersion estimated from the bootstrap or Gibbs samples, and `offset.prior` holds the log effective lengths. `splitGencodeTxNames` unpacks Gencode transcript IDs.
+`catchSalmon`, `catchKallisto`, `catchRSEM` and `catchOarfish` read transcript counts, and `catchSalmonGene`, `catchKallistoGene` and `catchOarfishGene` read gene counts (summed by the Gencode gene in the transcript names, or by a `tx2gene` table).
+Each returns a DGEList ready for `filterByExpr` → `normLibSizes` → `glmQLFit`.
+The counts are divided by an overdispersion estimated from the bootstrap or Gibbs samples, and `offset.prior` holds the log effective lengths.
+`splitGencodeTxNames` unpacks Gencode transcript IDs.
 
 ```python
 y = ed.catchSalmonGene("salmon_out")                  # one subdirectory per sample
@@ -118,8 +142,10 @@ y = ed.catchSalmon(sample_dirs=["s1", "s2", "s3"])
 y = ed.catchKallistoGene("kallisto_out", tx2gene=t2g)  # t2g: DataFrame, transcript and gene ID columns
 ```
 
-- **Optional dependencies:** kallisto output needs `h5py` (`pip install 'edger-official[kallisto]'`), and oarfish output needs `pyarrow` (`pip install 'edger-official[oarfish]'`). Salmon and RSEM need nothing extra.
-- **Numbers as R reads them.** readr's number parser is not correctly rounded: a 17-digit value can differ from Python's `float()` by many ULPs, and exponents beyond ±307 are clamped. edger parses text output with the same algorithm, so every value is R's.
+- **Optional dependencies:** kallisto output needs `h5py` (`pip install 'edger-official[kallisto]'`), and oarfish output needs `pyarrow` (`pip install 'edger-official[oarfish]'`).
+  Salmon and RSEM need nothing extra.
+- **Numbers as R reads them.** readr's number parser is not correctly rounded: a 17-digit value can differ from Python's `float()` by many ULPs, and exponents beyond ±307 are clamped.
+  edger parses text output with the same algorithm, so every value is R's.
 - **Only the DGEList form is ported** (R's `DGEList=FALSE` list is not).
 - **Where edgeR 5.0.0 fails, edger raises an error too:**
   - `catchOarfishGene(gene_length="simple")`;
@@ -148,9 +174,17 @@ These take edgeR objects only, as in the R methods they port:
 - GLM mode only, so a design is required; the trend is always locfit;
 - no `trend.method`, `legacy.span` or `winsor.tail.p`.
 
-With `prior_df=None`, the prior df of the tagwise step is estimated as in R: a GLM fit with the trended dispersions, residual df reduced for exact zero fits (`.residDF`), then limma's `squeezeVar`. The one difference is that the squeeze always uses `fitFDistUnequalDF1`. limma makes the same choice whenever the residual df are unequal, which happens as soon as a kept gene has zero fitted values in a whole group. In that case every component equals R's `estimateDisp(y, design)`. When all residual df are equal (no zero fits at all), R uses limma's legacy `fitFDist` (`fitFDistRobustly` with `robust`). Then only the common and trended dispersions, AveLogCPM and span equal R's, and prior.df, prior.n and the tagwise dispersions differ. With a given `prior_df`, every component always equals R's `estimateDisp(y, design, prior.df=...)`.
+With `prior_df=None`, the prior df of the tagwise step is estimated as in R: a GLM fit with the trended dispersions, residual df reduced for exact zero fits (`.residDF`), then limma's `squeezeVar`.
+The one difference is that the squeeze always uses `fitFDistUnequalDF1`.
+limma makes the same choice whenever the residual df are unequal, which happens as soon as a kept gene has zero fitted values in a whole group.
+In that case every component equals R's `estimateDisp(y, design)`.
+When all residual df are equal (no zero fits at all), R uses limma's legacy `fitFDist` (`fitFDistRobustly` with `robust`).
+Then only the common and trended dispersions, AveLogCPM and span equal R's, and prior.df, prior.n and the tagwise dispersions differ.
+With a given `prior_df`, every component always equals R's `estimateDisp(y, design, prior.df=...)`.
 
-`nthreads` is an edger extension: R's `estimateDisp` has none, though the functions it calls do. It is passed to edgeR's gene-wise C kernels (the likelihood grid, the GLM fits, aveLogCPM) and to edgeR's locfit, which fits the grid columns in parallel. Results do not depend on it.
+`nthreads` is an edger extension: R's `estimateDisp` has none, though the functions it calls do.
+It is passed to edgeR's gene-wise C kernels (the likelihood grid, the GLM fits, aveLogCPM) and to edgeR's locfit, which fits the grid columns in parallel.
+Results do not depend on it.
 
 On 20,000 genes × 12 samples:
 
@@ -159,7 +193,8 @@ On 20,000 genes × 12 samples:
 | groups only | 0.87 s | 0.44 s | 0.42 s |
 | groups and a covariate | 1.58 s | 0.60 s | 0.47 s |
 
-With groups only, edgeR fits a one-way layout whose deviances and back-transform are serial, so the gain stops at about 2×. More than 8 threads is slower on a 16-core machine.
+With groups only, edgeR fits a one-way layout whose deviances and back-transform are serial, so the gain stops at about 2×.
+More than 8 threads is slower on a 16-core machine.
 
 ```python
 import matplotlib.pyplot as plt
@@ -172,7 +207,8 @@ ed.plotMD(res, ax=right)
 print(ed.decideTests(res).summary())
 ```
 
-The plots are drawn with matplotlib but follow R's base graphics: every plotted number, the axis limits (`par("usr")`), tick positions and labels, titles, legends, colours (R's own colour table and palette), symbols and their sizes are those of R. Fonts and anti-aliasing are matplotlib's.
+The plots are drawn with matplotlib but follow R's base graphics: every plotted number, the axis limits (`par("usr")`), tick positions and labels, titles, legends, colours (R's own colour table and palette), symbols and their sizes are those of R.
+Fonts and anti-aliasing are matplotlib's.
 
 ## Testing
 
@@ -182,19 +218,24 @@ python -m pytest tests                          # from the source folder
 EDGER_TEST_BITWISE=1 python -m pytest tests   # require identical bits to R (Linux x86_64)
 ```
 
-The tests compare edger's results with R's on small data sets, to a relative tolerance of 1e-10, or
-bitwise with `EDGER_TEST_BITWISE=1`.
+The tests compare edger's results with R's on small data sets, to a relative tolerance of 1e-10, or bitwise with `EDGER_TEST_BITWISE=1`.
 
 ## Source
 
 ```
-c/          C: edgeR kernels, limma's weighted_lowess.c, R's src/main excerpts,
-            and edger's own py_exports.c, rcompat.c, rshim.c
-  nmath/    R's math library (distribution and special functions)
-fortran/    edgeR's lowess.f and spline.f; Netlib BLAS/LAPACK 3.12.1; R's LINPACK QR
-include/    headers assembled from verbatim blocks of R, edgeR and limma headers
-src/edger/  the Python code
-VENDORED.sha256   every vendored file with its origin and checksums (checked by tests/test_manifest.py)
+csrc/                 all compiled code
+  py_exports.c        the Python entry points of the edgeR kernels
+  rcompat.c           the Python entry points of the R primitives
+  exports.map, exports_macos.txt   the one exported symbol (PyInit__C)
+  libedger/           libedger: edger's computational C and Fortran (no Python)
+    include/libedger.h  its API
+    src/              edgeR kernels, limma's weighted_lowess.c, R's src/main excerpts, the R
+                      primitives (rprim.c) and R runtime (rshim.c), headers assembled from verbatim
+                      blocks of R, edgeR and limma headers
+      nmath/          R's math library (distribution and special functions)
+      fortran/        edgeR's lowess.f and spline.f; Netlib BLAS/LAPACK 3.12.1; R's LINPACK QR
+    VENDORED.sha256   every vendored file with its origin and checksums (checked by tests/test_manifest.py)
+src/edger/            the Python code
 ```
 
 In the vendored C files only `#include` lines differ from upstream.

@@ -10,7 +10,7 @@ def locfitByCol(y, x=None, weights=1, span=0.5, degree=0, nthreads=1):
 
     Each column gets fitted(locfit(y[, j] ~ x, weights=weights, alpha=span,
     deg=degree)) with locfit's other defaults, computed in C by edgeR's
-    c/locfit_lite.c. As R: weights are recycled to the number of rows, x
+    csrc/libedger/src/locfit_lite.c. As R: weights are recycled to the number of rows, x
     defaults to 1..n, degree must be 0 to 3, y is returned unchanged when
     span*n < 2, n <= 1 or y has no columns, and x, y and weights must be
     finite. The columns are fitted on up to nthreads threads; results do

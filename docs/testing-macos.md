@@ -1,31 +1,30 @@
 # Testing edger on a Mac
 
-Thank you for testing. This builds edger on your Mac, runs its tests, and produces the files we need
-back. It takes about 15 minutes, most of it the one-off download of the build tools (about 1 GB), and
-changes nothing outside the edger folder and `~/.cache/edger-build-env`.
+Thank you for testing.
+This builds edger on your Mac, runs its tests, and produces the files we need back.
+It takes about 15 minutes, most of it the one-off download of the build tools (about 1 GB), and changes nothing outside the edger folder and `~/.cache/edger-build-env`.
 
 ## What you need
 
 - A Mac with Apple Silicon (M1 or later) or Intel, macOS 11 or later.
-- Miniforge (conda for conda-forge). If `conda --version` fails in Terminal, install it from
-  https://conda-forge.org/download/ and open a new Terminal window.
+- Miniforge (conda for conda-forge).
+  If `conda --version` fails in Terminal, install it from https://conda-forge.org/download/ and open a new Terminal window.
 
 You do not need Xcode, Homebrew, Python or R.
 
 ## Steps
 
-Get the edger source: the folder you were given, or a copy of https://github.com/SmythLab/edger-official
-(`git clone https://github.com/SmythLab/edger-official`, or Code → Download ZIP on GitHub). Then, in Terminal, in
-that folder (the one holding `pyproject.toml`):
+Get the edger source: the folder you were given, or a copy of https://github.com/SmythLab/edger-official (`git clone https://github.com/SmythLab/edger-official`, or Code → Download ZIP on GitHub).
+Then, in Terminal, in that folder (the one holding `pyproject.toml`):
 
 ```sh
 bash tools/build_wheel.sh
 ```
 
-The script prints five steps: the build environment, the wheel, the source package, the tests and a final check of
-the files. The tests should end with a line like `266 passed, 2 skipped`; the two skipped tests need an optional
-package (`mcp`) that the build environment does not install. On a Mac the results agree with R's to the last few
-bits rather than bit for bit, which the tests allow. The last line should be `done: .../dist`.
+The script prints five steps: the build environment, the wheel, the source package, the tests and a final check of the files.
+The tests should end with a line like `266 passed, 2 skipped`; the two skipped tests need an optional package (`mcp`) that the build environment does not install.
+On a Mac the results agree with R's to the last few bits rather than bit for bit, which the tests allow.
+The last line should be `done: .../dist`.
 
 ## What to send back
 
@@ -34,16 +33,14 @@ Please zip the `dist` folder and send it back, together with:
 - the output of `uname -m` (`arm64` or `x86_64`) and `sw_vers -productVersion`;
 - anything printed in red, or the last lines if the script stopped.
 
-`dist/` holds the wheel (`edger_official-<version>-cp313-cp313-macosx_*.whl`), the source package
-(`edger_official-<version>.tar.gz`) and `dist/logs/` (the build log and the test results).
+`dist/` holds the wheel (`edger_official-<version>-cp313-cp313-macosx_*.whl`), the source package (`edger_official-<version>.tar.gz`) and `dist/logs/` (the build log and the test results).
 
-If all the tests pass, the wheel you send is uploaded to PyPI as it is, so that Mac users can `pip install
-edger-official` without compilers. Please send the `dist` folder unchanged.
+If all the tests pass, the wheel you send is uploaded to PyPI as it is, so that Mac users can `pip install edger-official` without compilers.
+Please send the `dist` folder unchanged.
 
 ## If something goes wrong
 
-- `needs conda or mamba`: Miniforge is not installed or not on the PATH; open a new Terminal window
-  after installing it.
+- `needs conda or mamba`: Miniforge is not installed or not on the PATH; open a new Terminal window after installing it.
 - The environment step fails: delete `~/.cache/edger-build-env` and run the script again.
 - A build or test step fails: send `dist/logs/` anyway; the logs are what we need.
 

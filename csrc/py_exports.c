@@ -23,8 +23,7 @@
 #define NPY_NO_DEPRECATED_API NPY_1_7_API_VERSION
 #include <numpy/arrayobject.h>
 
-#define R_NO_REMAP
-#include "edger.h"
+#include "libedger.h"
 
 /* number of inputs that could not be read in place since the last reset */
 static Py_ssize_t n_copies = 0;

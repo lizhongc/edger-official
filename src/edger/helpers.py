@@ -1,6 +1,6 @@
 """Shared helpers of edger's pipeline functions.
 
-The Python counterpart of include/helper.h: building blocks used across the
+The Python counterpart of csrc/libedger/src/helper.h: building blocks used across the
 edgeR and limma ports. Each section names the R source it ports; numerical
 work goes through the R primitives in _r.py.
 

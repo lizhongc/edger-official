@@ -4,7 +4,7 @@ requires = ["meson-python>=0.17", "numpy>=2.0"]
 
 [project]
 name = "edger-official"
-version = "0.1.0"
+version = "0.1.1"
 description = "edgeR v4 quasi-likelihood pipelines (NB, binomial, diffSplice) for Python, running edgeR's own C code"
 readme = "README.md"
 requires-python = ">=3.13"

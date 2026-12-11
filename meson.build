@@ -1,12 +1,14 @@
 project('edger', 'c', 'fortran',
-  version : '0.1.0',
+  version : '0.1.1',
   license : 'GPL-2.0-or-later',
   meson_version : '>= 1.4.0',
   default_options : ['buildtype=plain', 'warning_level=0', 'b_ndebug=false'])
 
-# Layout: c/ (all C), fortran/ (all Fortran), include/ (6 headers).
-# Vendored files and their compile groups are listed in VENDORED.sha256, written by
-# tools/vendor_sources.py. Compile flags reproduce the reference build (R 4.6.1, Debian 13):
+# Layout: all compiled code is under csrc/:
+#   csrc/libedger/  a copy of libedger's code (src/: C, Fortran, private headers; include/libedger.h),
+#                   its vendored files and compile groups listed in csrc/libedger/VENDORED.sha256;
+#   csrc/           edger's Python glue (py_exports.c, rcompat.c) and the export lists.
+# Compile flags reproduce the reference build (R 4.6.1, Debian 13):
 #   R CMD config CFLAGS/FFLAGS for edgeR, limma and R's own nmath/appl/main code,
 #   Debian lapack 3.12.1-6 FFLAGS (+ -frecursive, -O0 for dlamch.f) for BLAS/LAPACK.
 # buildtype=plain keeps meson from adding its own -O/-g flags.
@@ -53,19 +55,26 @@ r_fflags = kept['r_f']
 lapack_fflags = kept['lapack_f']
 lapack_noopt_fflags = kept['lapack_noopt_f']
 
-# The platform part of R's configure results (see include/rapi.h): the size of long double.
-# sinpi, cospi and tanpi always come from R's own c/nmath/cospi.c, never from the C library (glibc has
+# The platform part of R's configure results (see csrc/libedger/src/rapi.h): the size of long double.
+# sinpi, cospi and tanpi always come from R's own nmath/cospi.c, never from the C library (glibc has
 # them only from 2.41, macOS as __sinpi), so every platform runs the same code.
 r_cflags += ['-DSIZEOF_LONG_DOUBLE=' + cc.sizeof('long double').to_string()]
 
 openmp = dependency('openmp')
 py = import('python').find_installation(pure : false)
 numpy_inc = run_command(py, ['-c', 'import numpy; print(numpy.get_include())'], check : true).stdout().strip()
-inc = include_directories('include', 'c')
+inc = include_directories('csrc/libedger/src')
+# the glue sees only libedger's public API
+glue_inc = include_directories('csrc/libedger/include')
 
 group_files = {}
 foreach g : ['r-core-c', 'pkg-c', 'r-f', 'lapack-f', 'lapack-f-noopt']
-  group_files += {g : run_command(py, 'tools/meson_sources.py', g, check : true).stdout().strip().split('\n')}
+  files_g = run_command(py, 'csrc/libedger/tools/meson_sources.py', g, check : true).stdout().strip().split('\n')
+  paths = []
+  foreach f : files_g
+    paths += 'csrc/libedger' / f
+  endforeach
+  group_files += {g : paths}
 endforeach
 
 # R 4.6.1 nmath and src/main excerpts, compiled as inside libR
@@ -80,21 +89,23 @@ r_fortran = static_library('r_fortran', group_files['r-f'], fortran_args : r_ffl
 lapack = static_library('lapack', group_files['lapack-f'], fortran_args : lapack_fflags, pic : true)
 lapack_noopt = static_library('lapack_noopt', group_files['lapack-f-noopt'], fortran_args : lapack_noopt_fflags, pic : true)
 # edger's R runtime shim
-rshim = static_library('rshim', 'c/rshim.c', include_directories : inc, c_args : r_cflags, pic : true)
+rshim = static_library('rshim', 'csrc/libedger/src/rshim.c', include_directories : inc, c_args : r_cflags, pic : true)
+# R primitives (libedger's rprim.c, the computation behind rcompat.c; rcompat's flags)
+rprim = static_library('rprim', 'csrc/libedger/src/rprim.c', include_directories : inc, c_args : r_cflags + ['-DNDEBUG'], pic : true)
 
 # Only PyInit__C is exported; every vendored symbol stays local to the module.
 if host_machine.system() == 'darwin'
-  exports = 'exports_macos.txt'
+  exports = 'csrc/exports_macos.txt'
   export_args = ['-Wl,-exported_symbols_list,' + meson.current_source_dir() / exports]
 else
-  exports = 'exports.map'
+  exports = 'csrc/exports.map'
   export_args = ['-Wl,--version-script=' + meson.current_source_dir() / exports]
 endif
 py.extension_module('_C',
-  ['c/py_exports.c', 'c/rcompat.c'],
-  include_directories : inc,
+  ['csrc/py_exports.c', 'csrc/rcompat.c'],
+  include_directories : glue_inc,
   c_args : r_cflags + ['-DNDEBUG', '-I' + numpy_inc],
-  link_whole : [kernels, r_core, r_fortran, lapack, lapack_noopt, rshim],
+  link_whole : [kernels, r_core, r_fortran, lapack, lapack_noopt, rshim, rprim],
   link_args : export_args + ['-lgfortran', '-lm'],
   link_depends : exports,
   dependencies : [openmp, py.dependency()],
